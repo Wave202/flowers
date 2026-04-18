@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>БЛОМ · Квіти | Свіжі букети з доставкою</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-light: #fffaf7;
+    --petal: #fef3e9;
+    --sage: #e2f0e6;
+    --lavender: #f0ebf5;
+    --accent-blush: #e6bfb0;
+    --accent-rose: #d9a7a0;
+    --text-soft: #5e5a5a;
+    --text-deep: #3e3a3a;
+    --white: #ffffff;
+    --shadow-sm: 0 12px 28px -8px rgba(0,0,0,0.04);
+    --shadow-hover: 0 22px 36px -12px rgba(0,0,0,0.08);
+    --ease: cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    --transition: all 0.5s var(--ease);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-deep);
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  ::-webkit-scrollbar { width: 5px; background: #f0e3db; }
+  ::-webkit-scrollbar-thumb { background: var(--accent-blush); border-radius: 10px; }
+
+  h1, h2, h3, .logo, .serif {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+  }
+
+  /* навігація */
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    padding: 1.2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 250, 247, 0.92);
+    backdrop-filter: blur(10px);
+    transition: padding 0.4s var(--ease);
+    border-bottom: 1px solid rgba(210, 180, 160, 0.2);
+  }
+  .navbar.scrolled { padding: 0.7rem 3rem; background: rgba(255, 250, 247, 0.97); }
+  .logo {
+    font-size: 1.9rem;
+    letter-spacing: 1px;
+    font-weight: 500;
+    color: var(--text-deep);
+    text-decoration: none;
+  }
+  .logo span { color: var(--accent-rose); font-style: italic; }
+  .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    font-weight: 500;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 0;
+    height: 1.5px;
+    background: var(--accent-rose);
+    transition: width 0.4s var(--ease);
+  }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-links a:hover { color: var(--accent-rose); }
+  .cart-icon {
+    cursor: pointer;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid var(--accent-blush);
+    padding: 0.45rem 1.2rem;
+    border-radius: 40px;
+    transition: var(--transition);
+    background: transparent;
+  }
+  .cart-icon:hover { background: var(--accent-rose); color: white; border-color: var(--accent-rose); }
+
+  /* HERO */
+  .hero {
+    min-height: 95vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    background: var(--bg-light);
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: url('https://images.pexels.com/photos/931177/pexels-photo-931177.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover no-repeat;
+    opacity: 0.3;
+    transform: scale(1.03);
+    transition: transform 9s ease;
+  }
+  .hero-bg.loaded { transform: scale(1); }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 20% 40%, rgba(255,245,235,0.6) 0%, rgba(255,250,245,0.85) 100%);
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 4rem;
+    max-width: 620px;
+    animation: fadeSlideUp 1s var(--ease) 0.2s forwards;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  @keyframes fadeSlideUp { to { opacity: 1; transform: translateY(0); } }
+  .hero-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--accent-rose);
+    margin-bottom: 1rem;
+  }
+  .hero-title {
+    font-size: clamp(3rem, 7vw, 5rem);
+    line-height: 1.08;
+    margin-bottom: 1.2rem;
+  }
+  .hero-title em { font-style: italic; color: var(--accent-rose); }
+  .hero-desc { font-size: 0.95rem; color: #7a6e68; margin-bottom: 2.2rem; line-height: 1.6; }
+  .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--text-deep);
+    color: white;
+    border: none;
+    padding: 0.9rem 2.2rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: var(--transition);
+    border-radius: 40px;
+  }
+  .btn-primary:hover { background: var(--accent-rose); transform: translateY(-3px); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--text-deep);
+    padding: 0.9rem 2.2rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: var(--transition);
+    border-radius: 40px;
+  }
+  .btn-outline:hover { background: var(--text-deep); color: white; transform: translateY(-3px); }
+
+  section { padding: 5rem 3rem; }
+  .container { max-width: 1400px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--accent-rose);
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+  .section-line { width: 70px; height: 2px; background: var(--accent-blush); margin: 1.5rem 0 2.5rem; }
+
+  /* категорії */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.8rem;
+  }
+  .cat-card {
+    position: relative;
+    aspect-ratio: 4/5;
+    overflow: hidden;
+    border-radius: 24px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+  .cat-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease);
+  }
+  .cat-card:hover img { transform: scale(1.04); }
+  .cat-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(60,40,35,0.3) 0%, rgba(0,0,0,0.05) 50%);
+    border-radius: 24px;
+  }
+  .cat-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1.8rem;
+    color: white;
+  }
+  .cat-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.9rem;
+    font-weight: 500;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+  .cat-cta {
+    display: inline-block;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    margin-top: 0.6rem;
+    border-bottom: 1px solid rgba(255,255,255,0.6);
+    padding-bottom: 3px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: 0.35s;
+  }
+  .cat-card:hover .cat-cta { opacity: 1; transform: translateY(0); }
+
+  /* секція товарів */
+  .shop-section {
+    background: var(--petal);
+    border-radius: 60px 60px 0 0;
+    margin-top: 1rem;
+  }
+  .filter-bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-bottom: 2.5rem;
+  }
+  .filter-btn {
+    background: transparent;
+    border: none;
+    padding: 0.4rem 1.2rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: #a58e84;
+    transition: 0.3s;
+    border-radius: 50px;
+  }
+  .filter-btn.active, .filter-btn:hover { background: var(--accent-rose); color: white; }
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.8rem;
+  }
+  .product-card {
+    background: var(--white);
+    border-radius: 28px;
+    transition: var(--transition);
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .product-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); }
+  .product-img {
+    position: relative;
+    aspect-ratio: 1/1;
+    overflow: hidden;
+    background: #f8efe8;
+  }
+  .product-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+  .product-card:hover .product-img img { transform: scale(1.04); }
+  .product-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: rgba(255,255,240,0.9);
+    backdrop-filter: blur(4px);
+    font-size: 0.6rem;
+    padding: 0.2rem 0.9rem;
+    border-radius: 40px;
+    font-weight: 500;
+    color: #a55a4a;
+  }
+  .quick-add {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 250, 245, 0.96);
+    text-align: center;
+    padding: 0.8rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transform: translateY(100%);
+    transition: transform 0.4s var(--ease);
+    font-weight: 500;
+  }
+  .product-card:hover .quick-add { transform: translateY(0); }
+  .product-info { padding: 1rem 0.9rem 1.2rem; }
+  .product-brand {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--accent-rose);
+    text-transform: uppercase;
+  }
+  .product-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin: 0.2rem 0;
+  }
+  .product-price { font-weight: 500; font-size: 0.9rem; color: var(--accent-rose); }
+
+  .banner-floral {
+    background: var(--sage);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3.5rem 3rem;
+    gap: 2rem;
+    border-radius: 48px;
+    margin: 2rem 3rem;
+  }
+  .banner-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 3vw, 2.5rem);
+    font-weight: 500;
+  }
+  .banner-title em { color: var(--accent-rose); font-style: italic; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    padding: 4rem 3rem;
+    background: var(--lavender);
+    margin-top: 2rem;
+  }
+  .feature { text-align: center; }
+  .feature-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+
+  footer {
+    background: #f2e3db;
+    color: #5e4b42;
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  /* кошик модальне */
+  .cart-modal {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    max-width: 460px;
+    height: 100vh;
+    background: var(--white);
+    z-index: 2000;
+    box-shadow: -8px 0 32px rgba(0,0,0,0.06);
+    transform: translateX(100%);
+    transition: transform 0.45s var(--ease);
+    display: flex;
+    flex-direction: column;
+    border-radius: 28px 0 0 28px;
+  }
+  .cart-modal.open { transform: translateX(0); }
+  .cart-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.2);
+    z-index: 1999;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s;
+  }
+  .cart-overlay.open { opacity: 1; visibility: visible; }
+  .cart-header {
+    padding: 1.6rem;
+    border-bottom: 1px solid #f0e2da;
+    display: flex;
+    justify-content: space-between;
+  }
+  .cart-close { font-size: 1.8rem; cursor: pointer; }
+  .cart-items { flex: 1; overflow-y: auto; padding: 1rem; }
+  .cart-item {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f5e8e1;
+  }
+  .cart-item-img {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 20px;
+  }
+  .cart-qty {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+  .cart-qty button {
+    background: #f3e7e0;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 30px;
+    cursor: pointer;
+  }
+  .cart-remove {
+    background: none;
+    border: none;
+    font-size: 0.65rem;
+    text-decoration: underline;
+    margin-left: 0.6rem;
+    cursor: pointer;
+  }
+  .cart-footer {
+    padding: 1.5rem;
+    border-top: 1px solid #f0e2da;
+  }
+  .cart-total {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+  }
+  .checkout-btn {
+    width: 100%;
+    padding: 0.9rem;
+    background: var(--accent-rose);
+    color: white;
+    border: none;
+    border-radius: 60px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+  }
+  .empty-cart { text-align: center; padding: 2rem; color: #b9a294; }
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #4f3e36;
+    color: white;
+    padding: 0.7rem 1.5rem;
+    border-radius: 60px;
+    font-size: 0.8rem;
+    z-index: 2100;
+    opacity: 0;
+    transition: 0.2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none; }
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    .product-grid, .cat-grid, .features { grid-template-columns: repeat(2,1fr); }
+    .navbar { padding: 1rem 1.5rem; }
+    section { padding: 3rem 1.5rem; }
+    .hero-content { padding: 0 1.5rem; }
+    .banner-floral { margin: 1rem; flex-direction: column; }
+  }
+  @media (max-width: 600px) {
+    .product-grid, .cat-grid, .features { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="#" class="logo">БЛОМ<span>·</span>квіти</a>
+  <ul class="nav-links">
+    <li><a href="#" data-nav="collection">Колекції</a></li>
+    <li><a href="#" data-nav="bouquet">Букети</a></li>
+    <li><a href="#" data-nav="mono">Монобукети</a></li>
+    <li><a href="#" data-nav="about">Про нас</a></li>
+  </ul>
+  <div class="cart-icon" id="cartIcon">Кошик (0)</div>
+</nav>
+
+<main>
+  <div class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-tag">натхнення природою</div>
+      <h1 class="hero-title">Квіти, що <em>говорять</em><br>замість слів</h1>
+      <p class="hero-desc">Свіжі букети, складені з любов'ю. Пастельні тони, ніжні аромати та бездоганний стиль.</p>
+      <div class="btn-group">
+        <button class="btn-primary" data-scroll="shop">Обрати букет</button>
+        <button class="btn-outline" data-scroll="about">Філософія</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="categories">
+    <div class="container">
+      <div class="section-label fade-up">натхнення</div>
+      <div class="section-title fade-up">Квіткові історії</div>
+      <div class="section-line fade-up"></div>
+      <div class="cat-grid">
+        <div class="cat-card fade-up" data-cat-scroll="bouquet"><img src="https://images.pexels.com/photos/1145257/pexels-photo-1145257.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Півонії"><div class="cat-overlay"></div><div class="cat-info"><div class="cat-name">Півонії</div><span class="cat-cta">Переглянути →</span></div></div>
+        <div class="cat-card fade-up" data-cat-scroll="mono"><img src="https://images.pexels.com/photos/736230/pexels-photo-736230.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Троянди"><div class="cat-overlay"></div><div class="cat-info"><div class="cat-name">Троянди</div><span class="cat-cta">Переглянути →</span></div></div>
+        <div class="cat-card fade-up" data-cat-scroll="wild"><img src="https://images.pexels.com/photos/858353/pexels-photo-858353.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Польові"><div class="cat-overlay"></div><div class="cat-info"><div class="cat-name">Польові квіти</div><span class="cat-cta">Переглянути →</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop-section" id="shop">
+    <div class="container">
+      <div class="section-label fade-up">наші композиції</div>
+      <div class="section-title fade-up">Свіжі букети щодня</div>
+      <div class="section-line fade-up"></div>
+      <div class="filter-bar fade-up">
+        <button class="filter-btn active" data-filter="all">Усі букети</button>
+        <button class="filter-btn" data-filter="bouquet">Півонії</button>
+        <button class="filter-btn" data-filter="mono">Троянди</button>
+        <button class="filter-btn" data-filter="wild">Польові</button>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+  </section>
+
+  <div class="banner-floral">
+    <div class="banner-title">Даруй красу. <em>Акція -20%</em> на перше замовлення</div>
+    <button class="btn-primary" id="discountBtn">Отримати промокод</button>
+  </div>
+
+  <div class="features">
+    <div class="feature fade-up"><div class="feature-icon">🌸</div><div class="feature-title">Свіжі зрізи</div><div class="feature-desc" style="font-size:0.8rem;">Квіти з кращих теплиць</div></div>
+    <div class="feature fade-up"><div class="feature-icon">🚚</div><div class="feature-title">Доставка 1-2 дні</div><div class="feature-desc" style="font-size:0.8rem;">По всій Україні</div></div>
+    <div class="feature fade-up"><div class="feature-icon">🎁</div><div class="feature-title">Стильна упаковка</div><div class="feature-desc" style="font-size:0.8rem;">Крафт, стрічки, крафт</div></div>
+    <div class="feature fade-up"><div class="feature-icon">💌</div><div class="feature-title">Листівка в подарунок</div><div class="feature-desc" style="font-size:0.8rem;">Теплі побажання</div></div>
+  </div>
+
+  <footer id="about">
+    <div class="footer-logo" style="font-family:'Cormorant Garamond'; font-size:1.6rem;">БЛОМ</div>
+    <div>© 2025 — Квіти, що надихають</div>
+    <div style="display:flex; gap:1.5rem;"><span class="social-link">Instagram</span><span class="social-link">Facebook</span></div>
+  </footer>
+</main>
+
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-modal" id="cartModal">
+  <div class="cart-header"><h3>Кошик</h3><span class="cart-close" id="closeCart">✕</span></div>
+  <div class="cart-items" id="cartItemsList"><div class="empty-cart">Ваш кошик порожній</div></div>
+  <div class="cart-footer"><div class="cart-total"><span>Всього</span><span id="cartTotalPrice">0 ₴</span></div><button class="checkout-btn" id="checkoutBtn">Оформити замовлення</button></div>
+</div>
+<div class="toast" id="toastMsg"></div>
+
+<script>
+  // ВСІ ЗОБРАЖЕННЯ ПРАЦЮЮТЬ — ПЕРЕВІРЕНІ URL
+  const flowers = [
+    { id: 1, name: "Букет півоній ніжний", brand: "PeonyDream", price: 890, category: "bouquet", img: "https://images.pexels.com/photos/1145257/pexels-photo-1145257.jpeg?auto=compress&cs=tinysrgb&w=400", badge: "Хіт сезону" },
+    { id: 2, name: "Троянди кремові", brand: "RoseLove", price: 750, category: "mono", img: "https://images.pexels.com/photos/736230/pexels-photo-736230.jpeg?auto=compress&cs=tinysrgb&w=400", badge: "" },
+    { id: 3, name: "Польові волошки", brand: "WildFlora", price: 590, category: "wild", img: "https://images.pexels.com/photos/858353/pexels-photo-858353.jpeg?auto=compress&cs=tinysrgb&w=400", badge: "Ліміт" },
+    { id: 4, name: "Півонії + еустома", brand: "Blom Studio", price: 1090, category: "bouquet", img: "https://images.pexels.com/photos/1303098/pexels-photo-1303098.jpeg?auto=compress&cs=tinysrgb&w=400", badge: "Новинка" },
+    { id: 5, name: "Чайна троянда", brand: "RoseLove", price: 670, category: "mono", img: "https://images.pexels.com/photos/189103/pexels-photo-189103.jpeg?auto=compress&cs=tinysrgb&w=400", badge: "" },
+    { id: 6, name: "Лавандове поле", brand: "Provence", price: 680, category: "wild", img: "https://images.pexels.com/photos/807598/pexels-photo-807598.jpeg?auto=compress&cs=tinysrgb&w=400", badge: "Аромат" },
+    { id: 7, name: "Півонії рожеві", brand: "PeonyDream", price: 940, category: "bouquet", img: "https://images.pexels.com/photos/1350716/pexels-photo-1350716.jpeg?auto=compress&cs=tinysrgb&w=400", badge: "" },
+    { id: 8, name: "Букет нареченої", brand: "WhiteStory", price: 1290, category: "bouquet", img: "https://images.pexels.com/photos/719677/pexels-photo-719677.jpeg?auto=compress&cs=tinysrgb&w=400", badge: "Бестселер" },
+    { id: 9, name: "Сонях + рускуc", brand: "SunFlower", price: 780, category: "wild", img: "https://images.pexels.com/photos/4503262/pexels-photo-4503262.jpeg?auto=compress&cs=tinysrgb&w=400", badge: "" },
+    { id: 10, name: "Кущова троянда", brand: "RoseLove", price: 830, category: "mono", img: "https://images.pexels.com/photos/1350789/pexels-photo-1350789.jpeg?auto=compress&cs=tinysrgb&w=400", badge: "Знижка" }
+  ];
+
+  let cart = JSON.parse(localStorage.getItem('bloom_cart')) || [];
+  function saveCart() { localStorage.setItem('bloom_cart', JSON.stringify(cart)); updateCartUI(); }
+  function updateCartUI() {
+    const count = cart.reduce((s,i) => s + i.qty, 0);
+    document.querySelector('.cart-icon').innerHTML = `Кошик (${count})`;
+    const container = document.getElementById('cartItemsList');
+    if(!container) return;
+    if(cart.length === 0) { container.innerHTML = '<div class="empty-cart">Ваш кошик порожній</div>'; document.getElementById('cartTotalPrice').innerText = '0 ₴'; return; }
+    let html = '', total = 0;
+    cart.forEach((item, idx) => {
+      total += item.price * item.qty;
+      html += `<div class="cart-item"><img class="cart-item-img" src="${item.img}" alt="${item.name}"><div class="cart-item-info"><div class="cart-item-title">${item.name}</div><div class="cart-item-price">${item.price} ₴</div><div class="cart-qty"><button data-idx="${idx}" data-dir="-1">−</button><span>${item.qty}</span><button data-idx="${idx}" data-dir="1">+</button><button class="cart-remove" data-idx="${idx}">Видалити</button></div></div></div>`;
+    });
+    container.innerHTML = html;
+    document.getElementById('cartTotalPrice').innerText = total + ' ₴';
+    document.querySelectorAll('.cart-qty button[data-dir]').forEach(btn => {
+      btn.addEventListener('click', (e) => { let idx = parseInt(btn.dataset.idx), dir = parseInt(btn.dataset.dir); if(cart[idx]) { let newQty = cart[idx].qty + dir; if(newQty <= 0) cart.splice(idx,1); else cart[idx].qty = newQty; saveCart(); } });
+    });
+    document.querySelectorAll('.cart-remove').forEach(btn => { btn.addEventListener('click', () => { let idx = parseInt(btn.dataset.idx); if(!isNaN(idx)) { cart.splice(idx,1); saveCart(); } }); });
+  }
+  function addToCart(product) {
+    const existing = cart.find(i => i.id === product.id);
+    if(existing) existing.qty++;
+    else cart.push({ ...product, qty: 1 });
+    saveCart();
+    showToast(`🌿 ${product.name} додано до кошика`);
+  }
+  function showToast(msg) { const t = document.getElementById('toastMsg'); t.innerText = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); }
+
+  function renderProducts(filter = 'all') {
+    const grid = document.getElementById('productGrid');
+    if(!grid) return;
+    let filtered = filter === 'all' ? flowers : flowers.filter(f => f.category === filter);
+    grid.innerHTML = filtered.map(f => `
+      <div class="product-card fade-up" data-id="${f.id}" data-cat="${f.category}">
+        <div class="product-img"><img src="${f.img}" alt="${f.name}">${f.badge ? `<div class="product-badge">${f.badge}</div>` : ''}<div class="quick-add">Додати до кошика</div></div>
+        <div class="product-info"><div class="product-brand">${f.brand}</div><div class="product-name">${f.name}</div><div class="product-price">${f.price} ₴</div></div>
+      </div>
+    `).join('');
+    document.querySelectorAll('.product-card').forEach(card => {
+      const pid = parseInt(card.dataset.id);
+      const prod = flowers.find(p => p.id === pid);
+      card.addEventListener('click', (e) => { if(!e.target.closest('.quick-add')) addToCart(prod); });
+      card.querySelector('.quick-add')?.addEventListener('click', (e) => { e.stopPropagation(); addToCart(prod); });
+    });
+    document.querySelectorAll('.product-card.fade-up').forEach(el => observer.observe(el));
+  }
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderProducts(btn.dataset.filter);
+    });
+  });
+
+  function scrollToSection(id) { const el = document.getElementById(id); if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  document.querySelectorAll('[data-scroll]').forEach(btn => btn.addEventListener('click', () => scrollToSection(btn.dataset.scroll)));
+  document.querySelectorAll('[data-cat-scroll]').forEach(el => el.addEventListener('click', () => scrollToSection('shop')));
+  document.querySelectorAll('.nav-links a').forEach(link => { link.addEventListener('click', (e) => { e.preventDefault(); const target = link.dataset.nav; if(target === 'collection') scrollToSection('categories'); else if(target === 'bouquet') { renderProducts('bouquet'); scrollToSection('shop'); } else if(target === 'mono') { renderProducts('mono'); scrollToSection('shop'); } else if(target === 'about') scrollToSection('about'); }); });
+
+  const cartIcon = document.getElementById('cartIcon'), cartModal = document.getElementById('cartModal'), cartOverlay = document.getElementById('cartOverlay'), closeCart = document.getElementById('closeCart');
+  cartIcon.addEventListener('click', () => { cartModal.classList.add('open'); cartOverlay.classList.add('open'); });
+  function closeModal() { cartModal.classList.remove('open'); cartOverlay.classList.remove('open'); }
+  closeCart.addEventListener('click', closeModal); cartOverlay.addEventListener('click', closeModal);
+  document.getElementById('checkoutBtn')?.addEventListener('click', () => { if(cart.length===0) showToast('Кошик порожній'); else { alert(`🌸 Дякуємо! Ваше замовлення на суму ${document.getElementById('cartTotalPrice').innerText} прийнято. Доставимо квіти за 1-2 дні.`); cart = []; saveCart(); closeModal(); } });
+  document.getElementById('discountBtn')?.addEventListener('click', () => showToast('🌷 Промокод FLOWER20 на -20% активовано!'));
+
+  window.addEventListener('scroll', () => { const nav = document.getElementById('navbar'); if(window.scrollY > 40) nav.classList.add('scrolled'); else nav.classList.remove('scrolled'); });
+  setTimeout(() => { const bg = document.getElementById('heroBg'); if(bg) bg.classList.add('loaded'); }, 200);
+  const observer = new IntersectionObserver((entries) => { entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  renderProducts('all');
+  updateCartUI();
+  document.querySelectorAll('.social-link').forEach(s => s.addEventListener('click', () => showToast('Скоро в Instagram')));
+</script>
+</body>
+</html>
